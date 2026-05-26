@@ -1,0 +1,183 @@
+package Trabalho_Ricardo;
+
+public class ArvoreBinaria {
+    No raiz;
+
+    public ArvoreBinaria() {
+        // Inicializa a raiz como nula para garantir o correto funcionamento das validações
+        this.raiz = null;
+        System.out.println("Árvore criada com sucesso");
+    }
+
+    public void inserir(Integer conteudo) {
+        No novoNo = new No(conteudo);
+        if(estaVazia()) {
+            this.raiz = novoNo;
+        } else {
+            inserirRecursivo(novoNo, this.raiz);
+        }
+    }
+
+    public void inserirRecursivo(No novoNo, No aux) {
+        if(aux.getConteudo() > novoNo.getConteudo()) {
+            if(aux.getEsquerda() == null) {
+                aux.setEsquerda(novoNo);
+                return;
+            } else {
+                inserirRecursivo(novoNo, aux.getEsquerda());
+            }
+        } else if (aux.getConteudo() < novoNo.getConteudo()) {
+            if(aux.getDireita() == null) {
+                aux.setDireita(novoNo);
+                return;
+            } else {
+                inserirRecursivo(novoNo, aux.getDireita());
+            }
+        } else {
+            System.out.println("Não são permitidos nós repetidos na árvore binária. O " + novoNo.getConteudo() + " já existe na árvore.");
+            return;
+        }
+    }
+
+    private boolean estaVazia () {
+        if(this.raiz == null || this.raiz.getConteudo() == null) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+
+    public void percurso(String percurso) {
+        if(estaVazia()) {
+            System.out.println("A árvore não existe.");
+            return;
+        }
+
+        switch (percurso) {
+            case("Pre"):
+                System.out.println("Executando a árvore em pré ordem.");
+                this.preOrdem(this.raiz);
+                break;
+            case("Em"):
+                System.out.println("Executando a árvore em ordem.");
+                this.emOrdem(this.raiz);
+                break;
+            case("Pos"):
+                System.out.println("Executando a árvore em pós ordem.");
+                this.posOrdem(this.raiz);
+                break;
+            default:
+                System.out.println("Percurso inexistente!");
+                break;
+        }
+    }
+
+    private void posOrdem(No no) {
+        if(no == null) {
+            return;
+        }
+        posOrdem(no.getEsquerda());
+        posOrdem(no.getDireita());
+        System.out.println(no.getConteudo());
+    }
+
+    private void preOrdem(No no) {
+        if(no == null) {
+            return;
+        }
+        System.out.println(no.getConteudo());
+        preOrdem(no.getEsquerda());
+        preOrdem(no.getDireita());
+    }
+
+    private void emOrdem(No no) {
+        if(no == null) {
+            return;
+        }
+        emOrdem(no.getEsquerda());
+        System.out.println(no.getConteudo());
+        emOrdem(no.getDireita());
+    }
+// Metodo remoção
+    public void remover(Integer valor) {
+        // Verifica se a árvore possui elementos antes de tentar realizar a busca
+        if (estaVazia()) {
+            System.out.println("A árvore está vazia, impossível remover.");
+            return;
+        }
+        // A busca se inicia a partir da raiz da árvore
+        this.raiz = removerRecursivo(this.raiz, valor);
+    }
+
+  //Método recursivo de Remoção
+
+    private No removerRecursivo(No atual, Integer valor) {
+        // Caso a busca navegue até um nó nulo, significa que o valor não existe na árvore
+        if (atual == null) {
+            System.out.println("Nó " + valor + " não encontrado.");
+            return null;
+        }
+
+    //Fase de Busca
+
+        // Se o valor procurado for menor que o nó corrente, a busca avança para a esquerda
+        if (valor < atual.getConteudo()) {
+            // A chamada recursiva fica vinculada ao método setEsquerda, aguardando o retorno
+            atual.setEsquerda(removerRecursivo(atual.getEsquerda(), valor));
+        }
+
+        // Se o valor procurado for maior que o nó corrente, a busca avança para a direita
+        else if (valor > atual.getConteudo()) {
+            // A chamada recursiva fica vinculada ao método setDireita, aguardando o retorno
+            atual.setDireita(removerRecursivo(atual.getDireita(), valor));
+        }
+
+
+        // Fase de   Exclusão(O nó alvo foi localizado na árvore)
+
+        else {
+            // Caso 1 (Nó Folha) e Caso 2 (Nó com apenas 1 filho na ramificação direita)
+            if (atual.getEsquerda() == null) {
+                // Se o nó não tiver nenhum filho, retorna null para o nó pai anterior.
+                // Se o nó tiver um filho na direita, esse filho é retornado diretamente ao nó pai.
+                return atual.getDireita();
+            }
+
+            // Caso 2 (Nó com apenas 1 filho na ramificação esquerda)
+            else if (atual.getDireita() == null) {
+                // O filho do lado esquerdo é retornado para o ponteiro do nó pai, substituindo o nó atual
+                return atual.getEsquerda();
+            }
+
+            // Caso 3 (Nó com 2 filhos na árvore)
+            // Procedimento executado para não romper a ordenação dos dados adjacentes.
+
+            // Invoca o método encontrarMinimo na subárvore direita para localizar o sucessor.
+            // Copia estritamente o valor numérico desse sucessor encontrado para dentro do nó corrente.
+            atual.setConteudo(encontrarMinimo(atual.getDireita()));
+
+            // Realiza uma nova chamada recursiva direcionada à subárvore direita.
+            // Essa chamada remove o nó sucessor original que restou duplicado na base da árvore.
+            atual.setDireita(removerRecursivo(atual.getDireita(), atual.getConteudo()));
+            System.out.println("Nó " + valor + " removido e substituído pelo seu sucessor.");
+        }
+        return atual;
+    }
+
+
+    // MÉTODO AUXILIAR DE BUSCA DO MENOR VALOR (Sucessor)
+
+    private Integer encontrarMinimo(No no) {
+        Integer min = no.getConteudo();
+        // Em estruturas de busca binária, o menor valor de uma subárvore localiza-se na extremidade esquerda.
+        // O laço percorre as referências esquerdas até atingir o último nó folha da ramificação.
+        while (no.getEsquerda() != null) {
+            min = no.getEsquerda().getConteudo();
+            no = no.getEsquerda();
+        }
+        // Retorna o valor inteiro identificado para substituição no nó principal
+        return min;
+    }
+
+   }
